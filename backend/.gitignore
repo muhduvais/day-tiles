@@ -1,0 +1,16 @@
+# dependencies
+node_modules
+.env
+dist
+
+# logs
+logs
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDEs
+.vscode
+.idea
