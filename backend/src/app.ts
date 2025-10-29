@@ -1,7 +1,10 @@
-import express, { Application, Request, Response } from "express";
-import dotenv from "dotenv";
-import cors from "cors";
-import mongoose from "mongoose";
+import express, { Application } from 'express';
+import dotenv from 'dotenv';
+import cors from 'cors';
+import mongoose from 'mongoose';
+import goalRoutes from './routes/goal.routes';
+import taskRoutes from './routes/task.routes';
+import journalRoutes from './routes/journal.routes';
 
 dotenv.config();
 
@@ -13,13 +16,13 @@ app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded());
 
-app.get('/', (req: Request, res: Response) => {
-    res.send('DayTiles Api running...');
-});
+mongoose
+  .connect(MONGO_URI)
+  .then(() => console.log('MongoDB connected'))
+  .catch((err) => console.error('MongoDB connection error: ', err));
 
-mongoose.connect(MONGO_URI)
-.then(() => {
-    console.log('MongoDB connected');
-    app.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`));
-})
-.catch((err) => console.error('MongoDB connection error: ', err));
+app.use('/api/goals', goalRoutes)
+app.use('/api/tasks', taskRoutes)
+app.use('/api/journals', journalRoutes)
+
+app.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`));
