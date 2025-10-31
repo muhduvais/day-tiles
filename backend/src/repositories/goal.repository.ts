@@ -4,20 +4,21 @@ import { IGoal } from "../types/goal";
 
 export class GoalRepository {
   async create(data: CreateGoalDTO): Promise<IGoal> {
+    console.log('Data: ', data); 
     const goal = new Goal(data);
-    return goal.save();
+    return await goal.save();
   }
 
   async findAll(): Promise<IGoal[]> {
-    return Goal.find().populate("tasks");
+    return await Goal.find().populate("tasks");
   }
 
   async findById(id: string): Promise<IGoal | null> {
-    return Goal.findById(id).populate("tasks");
+    return await Goal.findById(id).populate("tasks");
   }
 
   async update(id: string, data: UpdateGoalDTO): Promise<IGoal | null> {
-    return Goal.findByIdAndUpdate(id, data, { new: true });
+    return await Goal.findByIdAndUpdate(id, data, { new: true });
   }
 
   async delete(id: string): Promise<void> {

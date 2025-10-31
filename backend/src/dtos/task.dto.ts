@@ -1,6 +1,7 @@
+import { Types } from "mongoose";
 
 export interface CreateTaskDTO {
-  goal: string;
+  goal: Types.ObjectId | undefined;
   title: string;
   description?: string;
   dueDate?: Date;
