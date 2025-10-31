@@ -1,19 +1,23 @@
-import { Task } from "../models/task.model";
-import { CreateTaskDTO, UpdateTaskDTO } from "../dtos/task.dto";
-import { ITask } from "../types/task";
+import { Task } from '../models/task.model';
+import { CreateTaskDTO, UpdateTaskDTO } from '../dtos/task.dto';
+import { ITask } from '../types/task';
 
 export class TaskRepository {
-  async create(data: CreateTaskDTO): Promise<ITask> {
-    const task = new Task(data);
-    return task.save();
+  async create(data: CreateTaskDTO[]): Promise<ITask[]> {
+    const createdTasks = await Task.insertMany(
+      data.map((task) => ({
+        ...task
+      })),
+    );
+    return createdTasks;
   }
 
   async findAll(): Promise<ITask[]> {
-    return Task.find().populate("goal");
+    return Task.find().populate('goal');
   }
 
   async findById(id: string): Promise<ITask | null> {
-    return Task.findById(id).populate("goal");
+    return Task.findById(id).populate('goal');
   }
 
   async findByGoal(goalId: string): Promise<ITask[]> {

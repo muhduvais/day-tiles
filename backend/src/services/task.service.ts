@@ -9,7 +9,7 @@ export class TaskService {
   }
 
   async createTask(data: CreateTaskDTO) {
-    return this.taskRepository.create(data);
+    return this.taskRepository.create([data]);
   }
 
   async getAllTasks() {
