@@ -103,8 +103,7 @@ function Home() {
                 <ul className="gap-y-2 sm:gap-y-3" key={goal._id}>
                   <li
                     className="relative text-xs sm:text-sm text-black px-2 py-1 sm:px-3 sm:py-1 bg-yellow-500 rounded-lg"
-                    onDoubleClick={() => setSelectedGoal(goal)}
-                    onClick={() => setSelectedGoal(null)}
+                    onClick={() => setSelectedGoal((prev) => (prev ? null : goal))}
                     onMouseOver={() => setSelectedGoal(goal)}
                     onMouseLeave={() => setSelectedGoal(null)}
                   >
