@@ -5,12 +5,16 @@ import { taskService } from "../services/taskService";
 import type { ITask } from "../types/task";
 import GoalDetailsModal from "../components/GoalDetailsModal";
 import SetGoalModal from "../components/SetGoalModal";
+import JournalList from "../components/JournalList";
+import { CirclePlus, Flag, LayoutList, Notebook } from "lucide-react";
 
 function Home() {
   const [goals, setGoals] = useState<IGoal[]>([]);
   const [selectedGoal, setSelectedGoal] = useState<IGoal | null>(null);
   const [loading, setLoading] = useState(true);
   const [isSetGoalOpen, setIsSetGoalOpen] = useState(false);
+  const [showJournals, setShowJournals] = useState(false);
+  const [showTasks, setShowTasks] = useState(true);
 
   const fetchGoals = async () => {
     try {
@@ -71,6 +75,15 @@ function Home() {
       prevGoals.filter((goal: IGoal) => goal._id !== selectedGoal?._id)
     );
   };
+  const handleViewChange = (view: "tasks" | "journals") => {
+    if (view === "tasks") {
+      setShowTasks(true);
+      setShowJournals(false);
+    } else if (view === "journals") {
+      setShowJournals(true);
+      setShowTasks(false);
+    }
+  };
 
   return (
     <>
@@ -87,83 +100,149 @@ function Home() {
           </div>
         </nav>
         <div className="content flex flex-col lg:flex-row justify-between pt-16 sm:pt-20 p-3 sm:p-4 gap-4 sm:gap-6 lg:gap-8">
-          <div className="flex flex-col gap-y-2 sm:gap-y-3 flex-1 min-w-0">
-            {loading && (
-              <p className="text-lg sm:text-xl text-gray-300 font-semibold">
-                Loading Tasks...
-              </p>
-            )}
-            {goals.length === 0 && !loading && (
-              <p className="text-lg sm:text-xl text-gray-300 font-semibold">
-                No goals set. Please add a goal.
-              </p>
-            )}
-            {!loading &&
-              goals.map((goal: IGoal) => (
-                <ul className="gap-y-2 sm:gap-y-3" key={goal._id}>
-                  <li
-                    className="relative text-xs sm:text-sm text-black px-2 py-1 sm:px-3 sm:py-1 bg-yellow-500 rounded-lg"
-                    onClick={() => setSelectedGoal((prev) => (prev ? null : goal))}
-                    onMouseOver={() => setSelectedGoal(goal)}
-                    onMouseLeave={() => setSelectedGoal(null)}
-                  >
-                    Goal:{" "}
-                    <span className="font-semibold cursor-default">
-                      {goal.title}
-                    </span>
-                    {selectedGoal && selectedGoal._id === goal._id && (
-                      <GoalDetailsModal
-                        goal={selectedGoal}
-                        setSelectedGoal={handleSelectedGoal}
-                        updateGoals={updateAfterDelete}
-                      />
-                    )}
-                  </li>
-                  {goal.tasks.map((task: ITask) => (
+          {showJournals && <JournalList />}
+          {showTasks && (
+            <div className="flex flex-col gap-y-2 sm:gap-y-3 flex-1 min-w-0">
+              {loading && (
+                <p className="text-lg sm:text-xl text-gray-300 font-semibold">
+                  Loading Tasks...
+                </p>
+              )}
+              {goals.length === 0 && !loading && (
+                <p className="text-lg sm:text-xl text-gray-300 font-semibold">
+                  No goals set. Please add a goal.
+                </p>
+              )}
+              {!loading &&
+                goals.map((goal: IGoal) => (
+                  <ul className="gap-y-2 sm:gap-y-3" key={goal._id}>
                     <li
-                      key={task._id}
+                      className="relative text-xs sm:text-sm text-black px-2 py-1 sm:px-3 sm:py-1 bg-yellow-500 rounded-lg"
                       onClick={() =>
-                        handleCheck(goal._id, task._id || "", !task.isCompleted)
+                        setSelectedGoal((prev) => (prev ? null : goal))
                       }
-                      className="flex items-center gap-x-2 sm:gap-x-3 px-2 py-1 sm:px-3 sm:py-2 bg-[#1f1f1f] cursor-pointer"
+                      onMouseOver={() => setSelectedGoal(goal)}
+                      onMouseLeave={() => setSelectedGoal(null)}
                     >
-                      <input
-                        className="size-4 sm:size-5 shrink-0 cursor-pointer"
-                        type="checkbox"
-                        name={task.title}
-                        value={task.title}
-                        checked={task.isCompleted === true}
-                        id=""
-                        readOnly
-                      />
-                      <p
-                        className={`text-sm sm:text-base ${
-                          task.isCompleted ? "line-through text-gray-500" : ""
-                        } cursor-default wrap-break-word`}
-                      >
-                        {task.title}
-                      </p>
+                      Goal:{" "}
+                      <span className="font-semibold cursor-default">
+                        {goal.title}
+                      </span>
+                      {selectedGoal && selectedGoal._id === goal._id && (
+                        <GoalDetailsModal
+                          goal={selectedGoal}
+                          setSelectedGoal={handleSelectedGoal}
+                          updateGoals={updateAfterDelete}
+                        />
+                      )}
                     </li>
-                  ))}
-                </ul>
-              ))}
-          </div>
-          <div className="flex flex-col gap-2 sm:gap-3 pt-4 lg:pt-0 border-t-2 lg:border-t-0 lg:border-l-2 border-gray-400 lg:pl-6 xl:pl-8">
+                    {goal.tasks.map((task: ITask) => (
+                      <li
+                        key={task._id}
+                        onClick={() =>
+                          handleCheck(
+                            goal._id,
+                            task._id || "",
+                            !task.isCompleted
+                          )
+                        }
+                        className="flex items-center gap-x-2 sm:gap-x-3 px-2 py-1 sm:px-3 sm:py-2 bg-[#1f1f1f] cursor-pointer"
+                      >
+                        <input
+                          className="size-4 sm:size-5 shrink-0 cursor-pointer"
+                          type="checkbox"
+                          name={task.title}
+                          value={task.title}
+                          checked={task.isCompleted === true}
+                          id=""
+                          readOnly
+                        />
+                        <p
+                          className={`text-sm sm:text-base ${
+                            task.isCompleted ? "line-through text-gray-500" : ""
+                          } cursor-default wrap-break-word`}
+                        >
+                          {task.title}
+                        </p>
+                      </li>
+                    ))}
+                  </ul>
+                ))}
+            </div>
+          )}
+          <div
+            className="
+    buttons
+    flex flex-col sm:flex-row lg:flex-col
+    items-stretch sm:items-center lg:items-start
+    gap-2 sm:gap-3 lg:gap-4
+    pt-4 lg:pt-0
+    border-t-2 lg:border-t-0 lg:border-l-2 border-gray-400
+    lg:pl-6 xl:pl-8
+  "
+          >
             <button
-              className={`px-3 py-2 sm:px-4 sm:py-2 border border-white w-full lg:w-auto lg:min-w-[140px] xl:min-w-40 active:scale-95 font-semibold text-sm sm:text-base transition-transform ${
-                goals.length === 0 && !loading
-                  ? "animate-pulse bg-white text-black"
-                  : ""
-              }`}
+              className="
+      flex items-center justify-start lg:justify-start
+      gap-x-2 px-3 py-2 sm:px-4 sm:py-2
+      border border-white rounded-lg
+      w-full sm:w-auto lg:w-full
+      text-sm sm:text-base font-semibold
+      transition-all duration-200 active:scale-95 hover:bg-white hover:text-black
+    "
+              onClick={() => handleViewChange("tasks")}
+            >
+              <LayoutList size={15} />
+              <span className="text-start">My Tasks</span>
+            </button>
+
+            <button
+              className="
+      flex items-center justify-start lg:justify-start
+      gap-x-2 px-3 py-2 sm:px-4 sm:py-2
+      border border-white rounded-lg
+      w-full sm:w-auto lg:w-full
+      text-sm sm:text-base font-semibold
+      transition-all duration-200 active:scale-95 hover:bg-white hover:text-black
+    "
+              onClick={() => handleViewChange("journals")}
+            >
+              <Notebook size={15} />
+              <span className="text-start">My Journals</span>
+            </button>
+
+            <button
+              className="
+      flex items-center justify-start lg:justify-start
+      gap-x-2 px-3 py-2 sm:px-4 sm:py-2
+      border border-white rounded-lg
+      w-full sm:w-auto lg:w-full
+      text-sm sm:text-base font-semibold
+      transition-all duration-200 active:scale-95 hover:bg-white hover:text-black
+    "
+            >
+              <Flag size={15} />
+              <span className="text-start">My Goals</span>
+            </button>
+
+            <button
+              className={`
+      flex items-center justify-start lg:justify-start
+      gap-x-2 px-3 py-2 sm:px-4 sm:py-2
+      border border-white rounded-lg
+      w-full sm:w-auto lg:w-full
+      text-sm sm:text-base font-semibold
+      transition-all duration-200 active:scale-95 hover:bg-white hover:text-black
+      ${
+        goals.length === 0 && !loading
+          ? "animate-pulse bg-white text-black"
+          : ""
+      }
+    `}
               onClick={() => setIsSetGoalOpen(true)}
             >
-              Set New Goal
-            </button>
-            <button className="px-3 py-2 sm:px-4 sm:py-2 border border-white w-full lg:w-auto lg:min-w-[140px] xl:min-w-40 active:scale-95 font-semibold text-sm sm:text-base transition-transform">
-              My Goals
-            </button>
-            <button className="px-3 py-2 sm:px-4 sm:py-2 border border-white w-full lg:w-auto lg:min-w-[140px] xl:min-w-40 active:scale-95 font-semibold text-sm sm:text-base transition-transform">
-              My Journals
+              <CirclePlus size={15} />
+              <span className="text-start">Set New Goal</span>
             </button>
           </div>
         </div>
